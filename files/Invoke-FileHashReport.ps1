@@ -11,8 +11,8 @@ Param(
     [string]$FilePath,
 
     [Parameter(Position = 1)]
-    [ValidateSet("MD5", "SHA1", "SHA256", "SHA512", "All")]
-    [string]$Algorithm = "All",
+    [ValidateSet('MD5', 'SHA1', 'SHA256', 'All')]
+    [string]$Algorithm = 'All',
 
     [switch]$NoPopup,
     [switch]$PrintToScreen
@@ -39,8 +39,12 @@ if (-not $PrintToScreen) {
         -Path $ParentDir `
         -ChildPath "$( $File.Name )_$( Get-UtcTime -Format FILE )_$HashType.txt")
 
-    Write-Host "`n[$( Get-UtcTime -Format DISPLAY )] Calculating hashes for => $( $File.Name )..." -ForegroundColor Blue
-    Write-Host "`n[$( Get-UtcTime -Format DISPLAY )] Results will be saved to => $OutputFile`n" -ForegroundColor Green
+    Write-Host (
+        "`n[$( Get-UtcTime -Format DISPLAY )] Calculating hashes " +
+        "for => $( $File.Name )...") -ForegroundColor Blue
+    Write-Host (
+        "`n[$( Get-UtcTime -Format DISPLAY )] Results will be saved " +
+        "to => $OutputFile`n") -ForegroundColor Green
 
     "[$( Get-UtcTime -Format DISPLAY )] Hashing started for file => $( $File.Name )" |
         Out-File -LiteralPath $OutputFile -Encoding UTF8 -NoClobber
@@ -57,8 +61,9 @@ try {
 catch {
     $Stopwatch.Stop()
     if (-not $PrintToScreen) {
-        $Failed = ("[$( Get-UtcTime -Format DISPLAY )] Hashing FAILED after " +
-            "[ $( Format-Duration -Span $Stopwatch.Elapsed ) ] => $( $_.Exception.Message )")
+        $Failed = ("[$( Get-UtcTime -Format DISPLAY )] Hashing FAILED " +
+            "after [ $( Format-Duration -Span $Stopwatch.Elapsed ) ] " +
+            "=> $( $_.Exception.Message )")
         $Failed | Out-File -LiteralPath $OutputFile -Append -Encoding UTF8
     }
     throw
@@ -75,7 +80,6 @@ if ($Algorithm -eq "All") {
         "    MD5 Hash    :  $( $FileHashes.MD5 )"
         "    SHA1 Hash   :  $( $FileHashes.SHA1 )"
         "    SHA256 Hash :  $( $FileHashes.SHA256 )"
-        "    SHA512 Hash :  $( $FileHashes.SHA512 )"
     )
 }
 else {
@@ -104,8 +108,10 @@ $FieldLines | Write-Host
 Write-Host
 Write-Host "$Completed`n" -ForegroundColor Green
 
-# Display success message box only if it's a file save operation and popups
-# aren't suppressed
+<#
+Display success message box only if it's a file save operation and popups
+aren't suppressed
+#>
 if (-not $PrintToScreen -and -not $NoPopup) {
     try {
         Show-MessageBox -FileName $File.Name -VerificationFilePath $OutputFile

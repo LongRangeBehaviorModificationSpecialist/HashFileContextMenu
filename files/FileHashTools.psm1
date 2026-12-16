@@ -24,8 +24,9 @@ function Get-UtcTime {
                         Example: 2026-11-04_14.30.15
 
     .PARAMETER Format
-        The output style.  This parameter is mandatory.  Valid values are
-        "FILE" and "DISPLAY".
+        The output style.  This parameter is mandatory.
+
+        Valid values are 'FILE' and 'DISPLAY'.
 
     .EXAMPLE
         Get-UtcTime -Format DISPLAY
@@ -33,13 +34,13 @@ function Get-UtcTime {
         Returns a string such as 2026-11-04T14:30:15.123Z.
 
     .EXAMPLE
-        $OutputFile = "Evidence.E01_$( Get-UtcTime -Format FILE )_SHA256.txt"
+        $OutputFile = 'Evidence.E01_$( Get-UtcTime -Format FILE )_SHA256.txt'
 
         Builds a file name that contains a UTC time stamp:
             Evidence.E01_2026-11-04_14.30.15_SHA256.txt
 
     .INPUTS
-        None.  This function does not accept pipeline input.
+        None.
 
     .OUTPUTS
         System.String.  The formatted UTC date and time.
@@ -48,6 +49,7 @@ function Get-UtcTime {
         The time is read at the moment of the call, so two calls made one
         after the other can return different values.
     #>
+
     [CmdletBinding()]
     [OutputType([string])]
     param(
@@ -91,7 +93,7 @@ function Get-FormattedFileSize {
 
     .PARAMETER FilePath
         Path to the file whose size should be formatted.  The path is used
-        literally (wildcard characters such as [ ] are not expanded) and must
+        literally (wildcard characters such as '[ ]' are not expanded) and must
         point to an existing file, otherwise a terminating error is thrown.
 
     .PARAMETER Bytes
@@ -99,9 +101,9 @@ function Get-FormattedFileSize {
         example $File.Length) to avoid a second file lookup.
 
     .EXAMPLE
-        Get-FormattedFileSize -FilePath "C:\Evidence\memory.raw"
+        Get-FormattedFileSize -FilePath 'C:\Evidence\memory.raw'
 
-        Returns a string such as "8.00 GB (8,589,934,592 bytes)".
+        Returns a string such as '8.00 GB (8,589,934,592 bytes)'.
 
     .EXAMPLE
         Get-FormattedFileSize -Bytes $File.Length
@@ -111,7 +113,7 @@ function Get-FormattedFileSize {
     .EXAMPLE
         Get-FormattedFileSize -Bytes 512
 
-        Returns "512 bytes".
+        Returns '512 bytes'.
 
     .INPUTS
         None.  This function does not accept pipeline input.
@@ -123,6 +125,7 @@ function Get-FormattedFileSize {
         Units are 1024-based (KB = 1,024 bytes), matching Windows File
         Explorer.
     #>
+
     [CmdletBinding(DefaultParameterSetName = "ByPath")]
     [OutputType([string])]
     param (
@@ -152,8 +155,10 @@ function Get-FormattedFileSize {
         )
     }
 
-    # Divide by 1,024 until the rounded value is below 1,024 (or the largest
-    # unit is reached)
+    <#
+    Divide by 1,024 until the rounded value is below 1,024
+    or the largest unit is reached
+    #>
     $Units = "KB", "MB", "GB", "TB"
     $Size  = [double]$Bytes
     $Index = -1
@@ -200,19 +205,20 @@ function Show-MessageBox {
 
     .EXAMPLE
         Show-MessageBox `
-            -FileName "drive.E01" -VerificationFilePath `
-            "D:\Evidence\drive.E01_2026-11-04_14.30.15.SHA256"
+            -FileName 'drive.E01' -VerificationFilePath `
+            'D:\Evidence\drive.E01_2026-11-04_14.30.15.SHA256'
 
     .INPUTS
-        None.  This function does not accept pipeline input.
+        None.
 
     .OUTPUTS
         None.
 
     .NOTES
         Requires Windows and an interactive desktop session.  The function
-        waits until the user clicks "OK".
+        waits until the user clicks 'OK'.
     #>
+
     [CmdletBinding()]
     [OutputType([void])]
     param(
@@ -324,9 +330,9 @@ function Format-Duration {
         The layout depends on the length of the time span.  The invariant
         culture is always used so the output is the same on every computer.
 
-            Under 1 minute    "12.50 seconds"
-            Under 1 hour      "5 min 07 sec"
-            1 hour or more    "2 hr 05 min 09 sec"
+            Under 1 minute    '12.50 seconds'
+            Under 1 hour      '5 min 07 sec'
+            1 hour or more    '2 hr 05 min 09 sec'
 
         Seconds are shown with two decimal places only for spans under
         one minute.  Longer spans show whole minutes and seconds (fractions
@@ -339,26 +345,30 @@ function Format-Duration {
     .EXAMPLE
         Format-Duration -Span (New-TimeSpan -Seconds 75)
 
-        Returns "1 min 15 sec".
+        Returns '1 min 15 sec'.
 
     .EXAMPLE
         Format-Duration -Span (New-TimeSpan -Hours 2 -Minutes 5 -Seconds 9)
 
-        Returns "2 hr 05 min 09 sec".
+        Returns '2 hr 05 min 09 sec'.
 
     .EXAMPLE
         $Stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
         Start-Sleep -Seconds 3
         Format-Duration -Span $Stopwatch.Elapsed
 
-        Returns a string such as "3.01 seconds".
+        Returns a string such as '3.01 seconds'.
 
     .INPUTS
-        None.  This function does not accept pipeline input.
+        None.
 
     .OUTPUTS
         System.String.  The formatted duration.
+
+    .NOTES
+        None.
     #>
+
     [CmdletBinding()]
     [OutputType([System.String])]
     param(
@@ -417,17 +427,17 @@ function Get-MultiFileHash {
         differ from the current PowerShell location.
 
     .EXAMPLE
-        Get-MultiFileHash -FilePath "D:\Evidence\Laptop01.E01"
+        Get-MultiFileHash -FilePath 'D:\Evidence\Laptop01.E01'
 
         Returns an object with the properties Path, MD5, SHA1 and SHA256.
 
     .EXAMPLE
-        (Get-MultiFileHash -FilePath "D:\Evidence\Laptop01.E01").SHA256
+        (Get-MultiFileHash -FilePath 'D:\Evidence\Laptop01.E01').SHA256
 
         Returns only the SHA256 hash as an uppercase hexadecimal string.
 
     .INPUTS
-        None.  This function does not accept pipeline input.
+        None.
 
     .OUTPUTS
         System.Management.Automation.PSCustomObject with these properties:
@@ -442,6 +452,7 @@ function Get-MultiFileHash {
 
         Hash values contain no dashes and are uppercase.
     #>
+
     [CmdletBinding()]
     [OutputType([System.Management.Automation.PSCustomObject])]
     param(
@@ -453,9 +464,9 @@ function Get-MultiFileHash {
     )
 
     <#
-    Resolve against the PowerShell location (
-    not [Environment]::CurrentDirectory).  The path is treated literally,
-    so wildcard characters such as "[" or "]" in file names are not
+    Resolve against the PowerShell location (not
+    [Environment]::CurrentDirectory).  The path is treated literally,
+    so wildcard characters such as '[' or ']' in file names are not
     expanded.
     #>
     $ResolvedPath =$PSCmdlet.GetUnresolvedProviderPathFromPSPath($FilePath)
@@ -477,7 +488,6 @@ function Get-MultiFileHash {
     $Md5        = $null
     $Sha1       = $null
     $Sha256     = $null
-    $Sha512     = $null
 
     try {
         <#
@@ -498,7 +508,6 @@ function Get-MultiFileHash {
         $Md5    = [System.Security.Cryptography.MD5]::Create()
         $Sha1   = [System.Security.Cryptography.SHA1]::Create()
         $Sha256 = [System.Security.Cryptography.SHA256]::Create()
-        $Sha512 = [System.Security.Cryptography.SHA512]::Create()
 
         $Buffer = [byte[]]::new($BufferSize)
 
@@ -511,14 +520,12 @@ function Get-MultiFileHash {
             $null = $Md5.TransformBlock($Buffer, 0, $BytesRead, $null, 0)
             $null = $Sha1.TransformBlock($Buffer, 0, $BytesRead, $null, 0)
             $null = $Sha256.TransformBlock($Buffer, 0, $BytesRead, $null, 0)
-            $null = $Sha512.TransformBlock($Buffer, 0, $BytesRead, $null, 0)
         }
 
         # Finalize the hashes (passing a 0-byte block since the stream is fully read)
         $null = $Md5.TransformFinalBlock($Buffer, 0, 0)
         $null = $Sha1.TransformFinalBlock($Buffer, 0, 0)
         $null = $Sha256.TransformFinalBlock($Buffer, 0, 0)
-        $null = $Sha512.TransformFinalBlock($Buffer, 0, 0)
 
         # Convert the resulting byte arrays to uppercase hex strings (no dashes)
         [PSCustomObject]@{
@@ -526,7 +533,6 @@ function Get-MultiFileHash {
             MD5    = [BitConverter]::ToString($Md5.Hash).Replace("-", "")
             SHA1   = [BitConverter]::ToString($Sha1.Hash).Replace("-", "")
             SHA256 = [BitConverter]::ToString($Sha256.Hash).Replace("-", "")
-            SHA512 = [BitConverter]::ToString($Sha512.Hash).Replace("-", "")
         }
     }
     finally {
@@ -535,6 +541,5 @@ function Get-MultiFileHash {
         if ($Md5)        { $Md5.Dispose() }
         if ($Sha1)       { $Sha1.Dispose() }
         if ($Sha256)     { $Sha256.Dispose() }
-        if ($Sha512)     { $Sha512.Dispose() }
     }
 }
